@@ -36,7 +36,7 @@ Workflow-এ moving tag নয়, observed immutable commit SHA ব্যবহা
 
 - `actions/checkout`: `11d5960a326750d5838078e36cf38b85af677262`
 - `actions/setup-java`: `cf277c60eb25467037889841efdb72551f06f6c3`
-- `android-actions/setup-android`: `9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407`
+- Android SDK command-line tooling: `ubuntu-24.04` hosted runner-এর preinstalled SDK; workflow exact `platforms;android-35` ও `build-tools;35.0.0` install/check করে। পুরোনো `android-actions/setup-android` action ব্যবহার করা হয়নি, কারণ বর্তমান SDK repository-তে তার default `tools` package আর resolve হয় না।
 - `gradle/actions/setup-gradle` v6: `e8fca55a592a1b6a1217db26eec54c8faaf5aceb`
 - `actions/upload-artifact`: `ea165f8d65b6e75b540449e92b4886f43607fa02`
 
