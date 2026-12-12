@@ -1,0 +1,42 @@
+plugins {
+    id "com.android.application"
+}
+
+def probeEnabled = (project.findProperty("probeEnabled") ?: "false").toString().toBoolean()
+
+android {
+    namespace "dev.arena.wifinoop"
+    compileSdk 35
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        applicationId "dev.arena.wifinoop"
+        minSdk 34
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0-noop"
+
+        // The default is OFF. CI opts in explicitly with -PprobeEnabled=true.
+        buildConfigField "boolean", "PROBE_ENABLED", probeEnabled.toString()
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    // The classes.jar is extracted from the checked-in AAR and SHA-256 verified in CI.
+    // It is compileOnly because the framework supplies the modern Xposed API at runtime.
+    compileOnly files("$rootDir/app/libs/libxposed-api-101.0.1-classes.jar")
+}
