@@ -28,6 +28,7 @@ public final class NoOpProbe extends XposedModule {
 
     private final AtomicBoolean moduleLoadLogged = new AtomicBoolean(false);
     private final AtomicBoolean resolutionAttempted = new AtomicBoolean(false);
+    private final AtomicBoolean killSwitchLogged = new AtomicBoolean(false);
     private final AtomicBoolean failureLogged = new AtomicBoolean(false);
     private volatile boolean loadedInSystemServer;
 
@@ -68,7 +69,9 @@ public final class NoOpProbe extends XposedModule {
     @Override
     public void onSystemServerStarting(SystemServerStartingParam param) {
         if (!BuildConfig.PROBE_ENABLED) {
-            emit(LOG_INFO, "system_server_callback kill_switch=OFF");
+            if (killSwitchLogged.compareAndSet(false, true)) {
+                emit(LOG_INFO, "system_server_callback kill_switch=OFF");
+            }
             return;
         }
 
