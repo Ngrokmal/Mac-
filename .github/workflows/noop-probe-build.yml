@@ -29,7 +29,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK tooling
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef706540 # v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
 
       - name: Install exact Android SDK packages
         run: |
