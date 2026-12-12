@@ -8,7 +8,8 @@ import pathlib
 import sys
 import zipfile
 
-EXPECTED_ENTRY = b"dev.arena.wifinoop.NoOpProbe"
+EXPECTED_ENTRY_DOT = b"dev.arena.wifinoop.NoOpProbe"
+EXPECTED_ENTRY_DESCRIPTOR = b"dev/arena/wifinoop/NoOpProbe"
 EXPECTED_AAR_SHA256 = "31ef4bd9d8e783354c0706ec29e5bd421011e73d20dbb01e08e9cf2658ba6047"
 EXPECTED_CLASSES_JAR_SHA256 = "2421b40ad9a0015731a1399fd547c7132ad73491a6b6864ce9c9f3d1bbf0a120"
 REQUIRED = {
@@ -71,15 +72,15 @@ def main() -> None:
             fail(f"scope.list mismatch: {scope!r}")
 
         entry = zf.read("META-INF/xposed/java_init.list").decode("utf-8").split()
-        if entry != [EXPECTED_ENTRY.decode("ascii")]:
+        if entry != [EXPECTED_ENTRY_DOT.decode("ascii")]:
             fail(f"java_init.list mismatch: {entry!r}")
 
         dex_names = sorted(n for n in names if n.startswith("classes") and n.endswith(".dex"))
         if not dex_names:
             fail("no classes.dex file found")
         dex = b"".join(zf.read(n) for n in dex_names)
-        if EXPECTED_ENTRY not in dex:
-            fail("entry class name is absent from DEX")
+        if EXPECTED_ENTRY_DOT not in dex and EXPECTED_ENTRY_DESCRIPTOR not in dex:
+            fail("entry class name/descriptor is absent from DEX")
         for token in FORBIDDEN_DEX_TOKENS:
             if token in dex:
                 fail(f"forbidden DEX token found: {token.decode('ascii')}")
