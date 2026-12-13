@@ -77,6 +77,14 @@ def main() -> None:
     if "uses-permission" in manifest or "INTERNET" in manifest:
         fail("manifest declares a permission; no permission is expected")
 
+    build_gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
+    if "versionCode 101" not in build_gradle or 'versionName "0.1.0-api101-noop"' not in build_gradle:
+        fail("API 101 application version identity is not explicit")
+
+    strings_xml = (APP / "src/main/res/values/strings.xml").read_text(encoding="utf-8")
+    if "Wi-Fi No-op Probe API 101" not in strings_xml:
+        fail("API 101 application label is not explicit")
+
     module_prop = (APP / "src/main/resources/META-INF/xposed/module.prop").read_text(
         encoding="utf-8"
     ).splitlines()

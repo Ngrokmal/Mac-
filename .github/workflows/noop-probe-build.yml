@@ -1,4 +1,4 @@
-name: Build Wi-Fi no-op probe
+name: Build Wi-Fi no-op probe API 101
 
 on:
   workflow_dispatch:
@@ -72,7 +72,7 @@ jobs:
       - name: Upload APK and review files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: wifi-noop-probe-debug
+          name: wifi-noop-probe-api101-debug
           if-no-files-found: error
           retention-days: 14
           path: |

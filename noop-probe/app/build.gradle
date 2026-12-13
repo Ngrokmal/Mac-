@@ -13,8 +13,8 @@ android {
         applicationId "dev.arena.wifinoop"
         minSdk 34
         targetSdk 35
-        versionCode 1
-        versionName "0.1.0-noop"
+        versionCode 101
+        versionName "0.1.0-api101-noop"
 
         // The default is OFF. CI opts in explicitly with -PprobeEnabled=true.
         buildConfigField "boolean", "PROBE_ENABLED", probeEnabled.toString()

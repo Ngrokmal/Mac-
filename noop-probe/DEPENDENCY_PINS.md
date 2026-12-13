@@ -18,6 +18,19 @@
 
 `module.prop`-এ `minApiVersion=101` এবং `targetApiVersion=101` রাখা হয়েছে। API 102-এর নতুন hot-reload/detach feature ব্যবহার করা হয়নি; এতে পুরোনো modern-API-compatible framework-এর সঙ্গে probe-টি তুলনামূলকভাবে conservative থাকে। Exact modified LSPosed build-এর runtime acceptance এখনও UNKNOWN।
 
+## Uploaded LSPosed 2.0.1 runtime evidence
+
+The uploaded archive is reviewed separately from the compile-time AAR pin. The detailed static review is in `LSPOSED_2_0_1_API101_COMPATIBILITY.md`.
+
+- Archive: `LSPosed-v2.0.1-7639-release.zip`
+- Archive SHA-256: `63185a9d8fbb887f17628a7d9bd7078b840c887d8a2e832c94fd06611efcb3e1`
+- `module.prop`: `v2.0.1 (7639)`, Android 8.1–17, Zygisk required
+- `framework.dex` SHA-256: `fd2161ec051c769e95ba9ae309553c47ebc20675c47b3f8f80d77db66098d116`
+- Direct framework markers: `API_101`, `LIB_API`, `onModuleLoaded`, `onSystemServerStarting`, `SystemServerStartingParam`, `getApiVersion`
+- Archive sidecars: 39/39 payload hashes passed
+
+This runtime evidence supports API 101 source/lifecycle compatibility but does not prove device-side callback delivery or method resolution. It is not a replacement for the compile-time API AAR pin.
+
 ## Android build toolchain
 
 - Android Gradle Plugin: `com.android.tools.build:gradle:8.7.3`
