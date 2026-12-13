@@ -30,7 +30,7 @@ public record NetworkProfile(
             if (customMac != null || device != null) {
                 return Validation.invalid("default_mode_has_override_fields");
             }
-            return Validation.valid();
+            return Validation.ok();
         }
 
         if (customMac == null) {
@@ -43,11 +43,11 @@ public record NetworkProfile(
         if (mode == ProfileMode.RANDOMIZED_CUSTOM && device != null) {
             return Validation.invalid("randomized_mode_has_device_fields");
         }
-        return Validation.valid();
+        return Validation.ok();
     }
 
     public record Validation(boolean valid, String reason) {
-        private static Validation valid() {
+        private static Validation ok() {
             return new Validation(true, "ok");
         }
 
