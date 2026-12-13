@@ -59,7 +59,7 @@ Sidecar consistency is an integrity check of the uploaded archive only; it is no
 - `detachFd`
 - `callOnSystemServerLoaded`
 
-No `API_102` marker was found in the extracted framework dex strings. This is only a static observation, not a complete feature census.
+No `API_100` or `API_102` marker was found in the extracted framework dex strings. This is only a static observation, not a complete feature census. The direct evidence therefore points to API 101 as the intended modern libxposed contract for this uploaded framework; it is not a reason to mutate the existing API 100 source/lifecycle.
 
 The framework therefore exposes the modern API 101 lifecycle used by this project. The presence of the internal `callOnSystemServerLoaded` string does not change the selected public module lifecycle: the API 101 module contract is `onModuleLoaded` followed by `onSystemServerStarting`.
 
