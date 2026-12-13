@@ -1,5 +1,9 @@
 package dev.arena.wifinoop;
 
+import android.os.Handler;
+import android.os.Looper;
+import dalvik.system.PathClassLoader;
+
 import io.github.libxposed.api.XposedModule;
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam;
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam;
@@ -12,8 +16,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Read-only discovery and method-resolution probe.
  *
  * <p>This class deliberately does not install a hook and never invokes the target method.
- * The only reflection performed is class and exact method-signature resolution in the
- * system-server class loader.</p>
+ * The only reflection performed is class and exact method-signature resolution. The target
+ * service class is loaded from the modular Wi-Fi APEX path after system-server startup has
+ * progressed beyond the early API 101 callback phase.</p>
  */
 public final class NoOpProbe extends XposedModule {
     private static final int LOG_INFO = 4;
@@ -21,13 +26,18 @@ public final class NoOpProbe extends XposedModule {
     private static final int LOG_ERROR = 6;
     private static final String TAG = "WifiNoOpProbe";
 
+    private static final long RESOLUTION_DELAY_MS = 30_000L;
+    private static final String WIFI_SERVICE_JAR_PATH =
+            "/apex/com.android.wifi/javalib/service-wifi.jar";
+
     private static final String TARGET_CLASS = "com.android.server.wifi.WifiConfigManager";
     private static final String TARGET_METHOD = "getRandomizedMacAndUpdateIfNeeded";
     private static final String TARGET_PARAMETER = "android.net.wifi.WifiConfiguration";
     private static final String TARGET_RETURN = "android.net.MacAddress";
 
     private final AtomicBoolean moduleLoadLogged = new AtomicBoolean(false);
-    private final AtomicBoolean resolutionAttempted = new AtomicBoolean(false);
+    private final AtomicBoolean resolutionScheduled = new AtomicBoolean(false);
+    private final AtomicBoolean resolutionStarted = new AtomicBoolean(false);
     private final AtomicBoolean killSwitchLogged = new AtomicBoolean(false);
     private final AtomicBoolean failureLogged = new AtomicBoolean(false);
     private volatile boolean loadedInSystemServer;
@@ -80,26 +90,55 @@ public final class NoOpProbe extends XposedModule {
             return;
         }
 
-        // The callback is expected once; this also rate-limits accidental duplicate delivery.
-        if (!resolutionAttempted.compareAndSet(false, true)) {
+        if (!resolutionScheduled.compareAndSet(false, true)) {
             return;
         }
 
-        final ClassLoader classLoader;
+        final ClassLoader callbackLoader;
         try {
-            classLoader = param.getClassLoader();
+            callbackLoader = param.getClassLoader();
             emit(LOG_INFO, "system_server_callback entered classLoader="
-                    + classLoader.getClass().getName());
+                    + callbackLoader.getClass().getName());
         } catch (Throwable t) {
             emitOnce(LOG_ERROR, "resolution_failed reason=class_loader_unavailable", t);
             return;
         }
 
+        scheduleDeferredResolution(callbackLoader);
+    }
+
+    private void scheduleDeferredResolution(final ClassLoader parentLoader) {
         try {
-            // Loading is explicitly non-initializing. No object is created and no method runs.
-            Class<?> targetClass = Class.forName(TARGET_CLASS, false, classLoader);
-            Class<?> parameterClass = Class.forName(TARGET_PARAMETER, false, classLoader);
-            Class<?> returnClass = Class.forName(TARGET_RETURN, false, classLoader);
+            Handler handler = new Handler(Looper.getMainLooper());
+            boolean posted = handler.postDelayed(
+                    () -> resolveFromWifiServiceJar(parentLoader), RESOLUTION_DELAY_MS);
+            if (!posted) {
+                emitOnce(LOG_ERROR, "resolution_failed reason=deferred_post_rejected");
+                return;
+            }
+            emit(LOG_INFO, "deferred_resolution scheduled delayMs=" + RESOLUTION_DELAY_MS
+                    + " path=" + WIFI_SERVICE_JAR_PATH);
+        } catch (Throwable t) {
+            emitOnce(LOG_ERROR, "resolution_failed reason=deferred_scheduler_unavailable", t);
+        }
+    }
+
+    private void resolveFromWifiServiceJar(ClassLoader parentLoader) {
+        if (!resolutionStarted.compareAndSet(false, true)) {
+            return;
+        }
+
+        try {
+            // This creates a read-only loader for the modular service jar. No class is initialized.
+            PathClassLoader wifiClassLoader = new PathClassLoader(
+                    WIFI_SERVICE_JAR_PATH, parentLoader);
+            emit(LOG_INFO, "deferred_resolution entered loader="
+                    + wifiClassLoader.getClass().getName()
+                    + " path=" + WIFI_SERVICE_JAR_PATH);
+
+            Class<?> targetClass = Class.forName(TARGET_CLASS, false, wifiClassLoader);
+            Class<?> parameterClass = Class.forName(TARGET_PARAMETER, false, wifiClassLoader);
+            Class<?> returnClass = Class.forName(TARGET_RETURN, false, wifiClassLoader);
             Method targetMethod = targetClass.getDeclaredMethod(
                     TARGET_METHOD, parameterClass, boolean.class);
 
@@ -118,6 +157,7 @@ public final class NoOpProbe extends XposedModule {
                     + " return=" + targetMethod.getReturnType().getName()
                     + " parameters=" + targetMethod.getParameterTypes()[0].getName()
                     + "," + targetMethod.getParameterTypes()[1].getName()
+                    + " loaderPath=" + WIFI_SERVICE_JAR_PATH
                     + " exact=" + signatureExact);
 
             if (!signatureExact) {

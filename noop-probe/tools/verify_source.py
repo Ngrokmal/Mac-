@@ -68,8 +68,14 @@ def main() -> None:
         fail("exact target parameter class name is absent")
     if "android.net.MacAddress" not in source:
         fail("exact target return class name is absent")
-    if "Class.forName(TARGET_CLASS, false, classLoader)" not in source:
+    if "Class.forName(TARGET_CLASS, false, wifiClassLoader)" not in source:
         fail("target class is not loaded with initialization disabled")
+    if "PathClassLoader" not in source or "service-wifi.jar" not in source:
+        fail("modular Wi-Fi service loader path is absent")
+    if "postDelayed" not in source or "RESOLUTION_DELAY_MS" not in source:
+        fail("deferred resolution boundary is absent")
+    if "DexClassLoader" in source or "Runtime.getRuntime" in source or "ProcessBuilder" in source:
+        fail("unsafe dynamic execution or dex loading token matched")
     if "getDeclaredMethod" not in source:
         fail("exact method resolution is absent")
 

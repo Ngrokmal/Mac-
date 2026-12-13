@@ -99,6 +99,21 @@ Possible technical causes, in decreasing order of support from the capture:
 
 A `ClassNotFoundException` at the first lookup cannot distinguish these causes by itself. No claim of a successful target match should be made.
 
+## Refined lifecycle diagnosis
+
+The captured stack makes the timing issue more specific:
+
+```text
+android.telephony.PlapChaisteasProstee.startBootstrapServices(...)
+com.android.server.SystemServer.run(...)
+```
+
+The API 101 callback is therefore running during the bootstrap-services phase. Android's modular Wi-Fi design places the service implementation, including `com.android.server.wifi.WifiConfigManager`, in `/apex/com.android.wifi/javalib/service-wifi.jar`; the Wi-Fi APEX also contains the separate `framework-wifi.jar`. The service jar is loaded later through a service-specific loader when the Wi-Fi system service is started from the later `startOtherServices` phase. This explains why the callback's base `PathClassLoader` cannot resolve the target at that point.
+
+A candidate branch, `api101-deferred-wifi-loader`, records a read-only design that schedules one bounded delayed lookup and creates a `PathClassLoader` for the documented APEX service jar. It still does not install a hook, invoke a method, change accessibility, or perform Wi-Fi/network I/O. The candidate has passed the source verifier and a temporary Java syntax check, but it has **not** yet gone through the hosted Android APK build/review and has **not** been installed or device-tested.
+
+This diagnosis is supported by the Android Open Source Project's Wi-Fi module documentation, which identifies `service-wifi.jar` and `framework-wifi.jar` as separate components of the `com.android.wifi` APEX: https://source.android.com/docs/core/ota/modular-system/wifi. The positive `exact=true` result remains unverified until the candidate is built and separately approved for a device retest.
+
 ## Stability and attribution boundary
 
 In the post-callback `full.log` window, the capture shows no `FATAL EXCEPTION`, `system_server died`, `am_crash`, `am_anr`, `SIGSEGV`, `SIGABRT`, or probe-specific tombstone. The system-server PID continues logging after the callback.

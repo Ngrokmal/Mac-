@@ -2,7 +2,7 @@
 
 এটি একটি **read-only, no-op modern LSPosed API 101 probe**। এটি MAC, DHCP, Wi-Fi configuration বা network state পরিবর্তন করে না। The API 101 source/lifecycle is separate from the API 100 variant in `noop-probe-api100/`.
 
-The uploaded LSPosed `v2.0.1 (7639)` framework was statically reviewed and directly exposes the API 101 contract used here. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md`.
+The uploaded LSPosed `v2.0.1 (7639)` framework was statically reviewed and directly exposes the API 101 contract used here. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md`. The `api101-deferred-wifi-loader` candidate addresses the modular Wi-Fi APEX lifecycle/class-loader timing mismatch without adding a hook or target invocation; it is not device-tested.
 
 ## কী পরীক্ষা করে
 
