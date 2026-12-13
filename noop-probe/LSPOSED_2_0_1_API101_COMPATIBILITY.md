@@ -1,113 +1,121 @@
-# LSPosed 2.0.1 / API 101 compatibility review
+# LSPosed v2.0.1 (7639) / API 101 compatibility analysis
 
-This document records a read-only static review of the LSPosed archive uploaded to the repository and the API 101 no-op probe contract. It is not proof of device-side module callback success.
+Status: API 101 loading is runtime-confirmed; target class resolution is not.
 
-## Uploaded framework identity
+## Inputs and provenance
 
-- Repository upload commit observed: `a58119fa...` (`Add files via upload`)
-- Archive: `LSPosed-v2.0.1-7639-release.zip`
-- Whole archive SHA-256: `63185a9d8fbb887f17628a7d9bd7078b840c887d8a2e832c94fd06611efcb3e1`
-- Archive size: `11,392,759` bytes
-- `module.prop` identity:
-  - `id=zygisk_lsposed`
-  - `version=v2.0.1 (7639)`
-  - `versionCode=7639`
-  - `description=... Supports Android 8.1 ~ 17. Requires Zygisk enabled.`
-- The uploaded archive contains 39 SHA-256 sidecars; all 39 sidecar hashes match their corresponding payload files.
+- LSPosed archive: `LSPosed-v2.0.1-7639-release.zip`
+- Reported release: `v2.0.1 (7639)`
+- Archive SHA-256: `63185a9d8fbb887f17628a7d9bd7078b840c887d8a2e832c94fd06611efcb3e1`
+- Embedded sidecar verification: 39/39 SHA-256 checks passed
+- Framework dex SHA-256: `fd2161ec051c769e95ba9ae309553c47ebc20675c47b3f8f80d77db66098d116`
+- Runtime archive: `LSPosed_20261213_192156.zip`
+- Runtime archive was extracted and inspected read-only.
 
-Core payload hashes:
+The static release archive contains API 101 framework markers including `API_101`, `LIB_API`, `onModuleLoaded`, `onSystemServerStarting`, and `getApiVersion`.
+
+The pinned API dependency is the real `io.github.libxposed:api:101.0.1` contract:
+
+- AAR SHA-256: `31ef4bd9d8e783354c0706ec29e5bd421011e73d20dbb01e08e9cf2658ba6047`
+- classes JAR SHA-256: `2421b40ad9a0015731a1399fd547c7132ad73491a6b6864ce9c9f3d1bbf0a120`
+
+## Static contract match
+
+The API 101 module uses the separate API 101 source/lifecycle implementation and declares:
+
+- `minApiVersion=101`
+- `targetApiVersion=101`
+- `staticScope=true`
+- `exceptionMode=protective`
+- exact scope: `system`
+- entry class: `dev.arena.wifinoop.NoOpProbe`
+
+The entry class extends the API 101 `XposedModule` and uses the API 101 `onModuleLoaded()` and `onSystemServerStarting(SystemServerStartingParam)` callbacks. The callback obtains the supplied class loader and performs only guarded, read-only reflection. It does not call an invoker, install a hook, invoke a target, write configuration, access the network, or perform a MAC/DHCP operation.
+
+Conclusion: **static API 101 contract and metadata compatibility PASS**.
+
+## Runtime lifecycle result
+
+The user independently installed and activated the final API 101 APK. The runtime capture proves delivery into the intended process:
 
 ```text
-module.prop:
-282e4bcf7244a5a23e9ab183e6b4c69d6aca38d0fb85d64484c7d3aff2a0ea58
-
-framework.dex:
-fd2161ec051c769e95ba9ae309553c47ebc20675c47b3f8f80d77db66098d116
-
-daemon.apk:
-7efb106f1d8f638fdbb2407a9e4b6b9d509d9c28a3ff3908d96164939b45805a
-
-manager.apk:
-55074c31d27d3147986d2458a994daaf9ea1035525eebbcd52f8db3748c0ae89
-
-arm64 libframework.so:
-9bf7150b3f0ccb15273f7bd754132e14b5272b04d1e60dc66795e16637f4a450
-
-arm64 libpreload.so:
-35f58673de592b192086b1ea9ce3b3e2e12acd55783dfc4342b8066a129e0835
+(system)[dev.arena.wifinoop,WifiNoOpProbe]
+module_loaded process=system isSystemServer=true runtimeApi=101 framework=LSPosed/2.0.1
+system_server_callback entered classLoader=dalvik.system.PathClassLoader
 ```
 
-Sidecar consistency is an integrity check of the uploaded archive only; it is not an independent cryptographic authenticity/signature verification of the release source.
+The LSPosed database also maps `dev.arena.wifinoop` to `system`, user `0`.
 
-## Direct API 101 evidence in the uploaded framework
+Conclusion: **API 101 runtime lifecycle and system-only scope delivery PASS**.
 
-`framework.dex` is Dalvik DEX version 038. Static strings and class descriptors include:
+## Target resolution result
 
-- `API_101`
-- `LIB_API`
-- `PROP_CAP_SYSTEM`
-- `PROP_CAP_REMOTE`
-- `PROP_RT_API_PROTECTION`
-- `io/github/libxposed/api/XposedInterface`
-- `io/github/libxposed/api/XposedModule`
-- `XposedModuleInterface$ModuleLoadedParam`
-- `XposedModuleInterface$SystemServerStartingParam`
-- `onModuleLoaded`
-- `onSystemServerStarting`
-- `getApiVersion`
-- `HookBuilder`
-- `detachFd`
-- `callOnSystemServerLoaded`
+The next result is:
 
-No `API_100` or `API_102` marker was found in the extracted framework dex strings. This is only a static observation, not a complete feature census. The direct evidence therefore points to API 101 as the intended modern libxposed contract for this uploaded framework; it is not a reason to mutate the existing API 100 source/lifecycle.
+```text
+resolution_failed reason=class_not_found
+java.lang.ClassNotFoundException: com.android.server.wifi.WifiConfigManager
+```
 
-The framework therefore exposes the modern API 101 lifecycle used by this project. The presence of the internal `callOnSystemServerLoaded` string does not change the selected public module lifecycle: the API 101 module contract is `onModuleLoaded` followed by `onSystemServerStarting`.
+No `exact=true` result exists in the runtime archive. The failure occurs on the first class lookup, before method enumeration or any possible hook/invocation path.
 
-## Pinned compile-time API 101 contract
+Therefore this run proves:
 
-The checked-in API dependency is independent from the LSPosed runtime ZIP:
+- API 101 callback delivery works.
+- The module is scoped to system server as intended.
+- The supplied system-server `PathClassLoader` could not resolve `com.android.server.wifi.WifiConfigManager` at that callback time.
+- The fail-closed behavior works.
+- No hook or target invocation occurred.
 
-- Coordinate: `io.github.libxposed:api:101.0.1`
-- Source commit recorded in `DEPENDENCY_PINS.md`: `edeb8379c067b16b91af3cb526f5f04db25c06b6`
-- AAR SHA-256: `31ef4bd9d8e783354c0706ec29e5bd421011e73d20dbb01e08e9cf2658ba6047`
-- classes.jar SHA-256: `2421b40ad9a0015731a1399fd547c7132ad73491a6b6864ce9c9f3d1bbf0a120`
+It does **not** prove that the class is absent from every process/class loader or from the device image.
 
-Bytecode inspection of the checked-in API 101 classes JAR confirms:
+## Why the static dependency and runtime result differ
 
-- `XposedInterface.API_101 = 101`
-- `XposedInterface.LIB_API = 101`
-- `XposedInterface.getApiVersion()` exists
-- `XposedModule` has the no-argument constructor
-- `ModuleLoadedParam.isSystemServer()` and `getProcessName()` exist
-- `SystemServerStartingParam.getClassLoader()` exists
-- `XposedInterface.log(int, String, String)` and throwable overload exist
+The checked-in `service-wifi.jar` from the uploaded `javalib.zip` contains descriptors/strings for `WifiConfigManager` and `getRandomizedMacAndUpdateIfNeeded`. That is a static presence signal only. It is not proof that the callback's loader has that jar in its search path.
 
-## Probe/source alignment
+The runtime `system_server` memory map shows the modular Wi-Fi framework jar:
 
-The API 101 source in this project:
+```text
+/apex/com.android.wifi/javalib/framework-wifi.jar
+```
 
-- Uses the no-argument API 101 `XposedModule` constructor.
-- Overrides `onModuleLoaded(ModuleLoadedParam)`.
-- Overrides `onSystemServerStarting(SystemServerStartingParam)`.
-- Uses `system` as its only scope.
-- Declares `minApiVersion=101` and `targetApiVersion=101`.
-- Resolves only:
-  - `com.android.server.wifi.WifiConfigManager`
-  - `getRandomizedMacAndUpdateIfNeeded(android.net.wifi.WifiConfiguration, boolean)`
-  - return type `android.net.MacAddress`
-- Uses `Class.forName(..., false, classLoader)` and `getDeclaredMethod(...)` only.
-- Does not register a hook, invoke the target method, change accessibility, write Wi-Fi state, perform network I/O, or load a native library.
-- Fails closed on unexpected process, missing classes, missing method, linkage errors, and other resolution failures.
+The same map does not show a mapped `service-wifi.jar` in the observed callback window. The callback is documented by API 101 as the system-server startup phase, before critical services are started. On this Android 14/OEM build, the Wi-Fi implementation is modularized and may be loaded through a service-specific or APEX class-loader path rather than the base system-server loader.
 
-Local source verifier result before the API 101 branch build: `PASS: source, metadata, narrow scope, and dependency hash checks`.
+The current evidence supports this diagnosis:
+
+```text
+callback delivery: working
+system-server scope: working
+base callback PathClassLoader lookup: working as a loader, but target not visible
+WifiConfigManager at that time: not visible through that loader
+```
+
+Possible technical causes, in decreasing order of support from the capture:
+
+1. `WifiConfigManager` is packaged in a modular Wi-Fi/service jar not visible through the callback's base `PathClassLoader`.
+2. The class is loaded later or by a child/service-specific loader than the early `onSystemServerStarting()` loader.
+3. This OEM's class/package layout differs from the checked-in/reference `javalib` artifact; the descriptor is present in the uploaded library but not necessarily in the boot-time runtime image/class path.
+4. The target class name has changed or is hidden/relocated in this exact firmware build.
+
+A `ClassNotFoundException` at the first lookup cannot distinguish these causes by itself. No claim of a successful target match should be made.
+
+## Stability and attribution boundary
+
+In the post-callback `full.log` window, the capture shows no `FATAL EXCEPTION`, `system_server died`, `am_crash`, `am_anr`, `SIGSEGV`, `SIGABRT`, or probe-specific tombstone. The system-server PID continues logging after the callback.
+
+The archive contains older system-server/Launcher ANRs and older tombstones, including a `zygote64` SIGSEGV at approximately 10:07:30, well before the API 101 callback at approximately 19:17:53. Those events are not evidence that this probe caused instability.
 
 ## Compatibility conclusion
 
-Static compatibility is **strongly supported**:
+| Layer | Result | Evidence |
+|---|---|---|
+| LSPosed release contains API 101 framework symbols | PASS | `framework.dex`, release archive inspection |
+| API 101 module metadata/entry point | PASS | final APK and static verifier |
+| API 101 callback delivery | PASS | `module_loaded`, `system_server_callback entered` |
+| system-only scope delivery | PASS | runtime module DB/scope data |
+| `WifiConfigManager` visible via callback loader | FAIL CLOSED | `ClassNotFoundException` |
+| exact target method resolved | NOT REACHED | no `exact=true` |
+| hook/invocation/mutation | NOT PERFORMED | source boundary and logs |
+| post-callback probe-induced crash | NOT OBSERVED | continuing PID/logs; no crash markers |
 
-1. The uploaded LSPosed 2.0.1 framework directly contains API 101 identifiers and the exact modern lifecycle symbols used by the probe.
-2. The checked-in compile-time API 101 contract has matching constants, constructor, callbacks, and parameter interfaces.
-3. The device is Android 14 / API 34, inside the uploaded framework's stated Android 8.1–17 range.
-4. The API 100 lifecycle is intentionally not being substituted or represented by metadata changes; this build remains a separate API 101 source/lifecycle implementation.
-
-Runtime status remains unproven until a later, separately approved enablement/reboot and log review. No device install, scope change, probe enablement, Wi-Fi/MAC/DHCP operation, or runtime test is part of this static review.
+The API 101 artifact is compatible with the reported LSPosed lifecycle, but the current target discovery is not compatible with this device's observed class-loader/package layout at `onSystemServerStarting()` time. Diagnosis is incomplete and remains a static/read-only engineering task. No Wi-Fi operation, MAC operation, DHCP operation, network I/O, reboot, scope change, or configuration mutation is authorized by this report.

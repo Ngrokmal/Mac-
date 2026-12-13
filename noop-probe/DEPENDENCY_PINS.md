@@ -29,7 +29,7 @@ The uploaded archive is reviewed separately from the compile-time AAR pin. The d
 - Direct framework markers: `API_101`, `LIB_API`, `onModuleLoaded`, `onSystemServerStarting`, `SystemServerStartingParam`, `getApiVersion`
 - Archive sidecars: 39/39 payload hashes passed
 
-This runtime evidence supports API 101 source/lifecycle compatibility but does not prove device-side callback delivery or method resolution. It is not a replacement for the compile-time API AAR pin.
+The user-supplied runtime archive later confirmed device-side callback delivery into `system_server` with `runtimeApi=101` and `framework=LSPosed/2.0.1`, but the callback's `dalvik.system.PathClassLoader` failed closed on `com.android.server.wifi.WifiConfigManager`. No exact method resolution or hook/invocation occurred. The runtime result is documented in `LSPOSED_2_0_1_API101_COMPATIBILITY.md` and `/home/user/NO_OP_PROBE_API101_RUNTIME_LOG_ANALYSIS.md`. It is not a replacement for the compile-time API AAR pin.
 
 ## Android build toolchain
 

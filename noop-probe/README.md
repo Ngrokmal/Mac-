@@ -38,4 +38,4 @@ Workflow Android SDK 35, build tools 35.0.0, Temurin 17, AGP 8.7.3 এবং Gra
 
 ## Installation gate
 
-Build হলেও install/enable/scope change/runtime test স্বয়ংক্রিয় নয়। প্রথমে APK-এর manifest, `module.prop`, `scope.list`, `java_init.list`, generated DEX strings, build flag এবং SHA-256 review করতে হবে। এরপর আলাদা user approval ছাড়া device-এ কোনো install/enable বা LSPosed setting change করা যাবে না।
+Build হলেও install/enable/scope change/runtime test স্বয়ংক্রিয় নয়। প্রথমে APK-এর manifest, `module.prop`, `scope.list`, `java_init.list`, generated DEX strings, build flag এবং SHA-256 review করতে হবে। এরপর আলাদা user approval ছাড়া device-এ কোনো install/enable বা LSPosed setting change করা যাবে না। User independently activated this API 101 module; the captured runtime callback succeeded, but `WifiConfigManager` resolution failed closed with `ClassNotFoundException`. No hook, invocation, Wi-Fi/MAC/DHCP operation, or network I/O occurred. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md` for the detailed runtime diagnosis.
