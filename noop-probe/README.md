@@ -2,7 +2,7 @@
 
 এটি একটি **read-only, no-op modern LSPosed API 101 probe**। এটি MAC, DHCP, Wi-Fi configuration বা network state পরিবর্তন করে না। The API 101 source/lifecycle is separate from the API 100 variant in `noop-probe-api100/`.
 
-The uploaded LSPosed `v2.0.1 (7639)` framework was statically reviewed and directly exposes the API 101 contract used here. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md`. The `api101-deferred-wifi-loader` candidate addresses the modular Wi-Fi APEX lifecycle/class-loader timing mismatch without adding a hook or target invocation; it is not device-tested.
+The uploaded LSPosed `v2.0.1 (7639)` framework was statically reviewed and directly exposes the API 101 contract used here. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md`. The `api101-deferred-wifi-loader` implementation addresses the modular Wi-Fi APEX lifecycle/class-loader timing mismatch without adding a hook or target invocation; runtime `exact=true` is confirmed in the latest user-uploaded log.
 
 ## কী পরীক্ষা করে
 
@@ -38,4 +38,4 @@ Workflow Android SDK 35, build tools 35.0.0, Temurin 17, AGP 8.7.3 এবং Gra
 
 ## Installation gate
 
-Build হলেও install/enable/scope change/runtime test স্বয়ংক্রিয় নয়। প্রথমে APK-এর manifest, `module.prop`, `scope.list`, `java_init.list`, generated DEX strings, build flag এবং SHA-256 review করতে হবে। এরপর আলাদা user approval ছাড়া device-এ কোনো install/enable বা LSPosed setting change করা যাবে না। User independently activated this API 101 module; the captured runtime callback succeeded, but `WifiConfigManager` resolution failed closed with `ClassNotFoundException`. No hook, invocation, Wi-Fi/MAC/DHCP operation, or network I/O occurred. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md` for the detailed runtime diagnosis.
+Build হলেও install/enable/scope change/runtime test স্বয়ংক্রিয় নয়। প্রথমে APK-এর manifest, `module.prop`, `scope.list`, `java_init.list`, generated DEX strings, build flag এবং SHA-256 review করতে হবে। এরপর আলাদা user approval ছাড়া device-এ কোনো install/enable বা LSPosed setting change করা যাবে না। User independently activated the deferred API 101 module; the latest capture confirms `WifiConfigManager` exact method resolution with `exact=true`. No hook, invocation, Wi-Fi/MAC/DHCP operation, or network I/O occurred. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md` for the detailed runtime analysis.

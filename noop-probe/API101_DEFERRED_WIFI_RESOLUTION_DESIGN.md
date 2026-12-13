@@ -1,6 +1,6 @@
 # API 101 deferred Wi-Fi class-resolution design
 
-Status: design/candidate branch only; not installed or device-tested.
+Status: implemented and runtime-validated; no hook or target invocation was performed.
 
 ## Root cause established by the runtime stack
 
@@ -45,13 +45,19 @@ The candidate implementation keeps the same safety boundary and does not install
 
 This is still a diagnostic class-resolution proof, not a hook or behavior test. It must not be described as proof that a future hook would be safe or that the target object instance is being invoked.
 
-## Why a new build is required
+## Runtime validation
 
-The installed APK contains the old one-shot lookup at the early callback. It cannot be made positive by changing LSPosed scope or by performing Wi-Fi tests. A new API 101 APK must be source-reviewed, built, statically inspected, and separately approved for any user-side device retest.
+The user-uploaded archive `LSPosed_20261213_204735.zip` confirms the candidate produced:
 
-## Device gate
+```text
+method_resolution ... exact=true
+```
 
-This branch does not authorize or perform any of the following:
+The exact result occurred through `/apex/com.android.wifi/javalib/service-wifi.jar`. The runtime capture contains no hook installation, target invocation, accessibility change, Wi-Fi/MAC/DHCP operation, network I/O, or configuration mutation.
+
+## Device safety gate
+
+The positive resolution result does not authorize or perform any of the following:
 
 - reboot or soft reboot
 - module toggle or scope change
@@ -60,4 +66,4 @@ This branch does not authorize or perform any of the following:
 - network I/O
 - target invocation or hook installation
 
-A successful candidate build would first be reviewed offline. Only after that review and separate explicit approval could the user independently install/activate it and upload a fresh read-only runtime log.
+The completed result is limited to read-only class and method-signature resolution.

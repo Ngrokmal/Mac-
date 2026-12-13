@@ -1,6 +1,6 @@
 # LSPosed v2.0.1 (7639) / API 101 compatibility analysis
 
-Status: API 101 loading is runtime-confirmed; target class resolution is not.
+Status: API 101 loading and exact target method resolution are runtime-confirmed; no hook or invocation was performed.
 
 ## Inputs and provenance
 
@@ -36,38 +36,46 @@ Conclusion: **static API 101 contract and metadata compatibility PASS**.
 
 ## Runtime lifecycle result
 
-The user independently installed and activated the final API 101 APK. The runtime capture proves delivery into the intended process:
+The user independently installed and activated the deferred-resolution API 101 APK. The latest runtime archive is:
+
+- Repository commit: `31b8ec0` (`Add files via upload`)
+- Archive: `LSPosed_20261213_204735.zip`
+- Archive SHA-256: `64e3b7834ec27948990715fecab02ab0ada044a3c10230ebb7880d9c384bddd1`
+
+The runtime capture proves delivery into the intended process:
 
 ```text
 (system)[dev.arena.wifinoop,WifiNoOpProbe]
 module_loaded process=system isSystemServer=true runtimeApi=101 framework=LSPosed/2.0.1
 system_server_callback entered classLoader=dalvik.system.PathClassLoader
+deferred_resolution scheduled delayMs=30000 path=/apex/com.android.wifi/javalib/service-wifi.jar
 ```
 
 The LSPosed database also maps `dev.arena.wifinoop` to `system`, user `0`.
 
-Conclusion: **API 101 runtime lifecycle and system-only scope delivery PASS**.
+Conclusion: **API 101 runtime lifecycle, deferred resolver delivery, and system-only scope delivery PASS**.
 
 ## Target resolution result
 
-The next result is:
+The deferred resolver now produced a positive exact result:
 
 ```text
-resolution_failed reason=class_not_found
-java.lang.ClassNotFoundException: com.android.server.wifi.WifiConfigManager
+deferred_resolution entered loader=dalvik.system.PathClassLoader path=/apex/com.android.wifi/javalib/service-wifi.jar
+method_resolution class=com.android.server.wifi.WifiConfigManager method=getRandomizedMacAndUpdateIfNeeded modifiers=public return=android.net.MacAddress parameters=android.net.wifi.WifiConfiguration,boolean loaderPath=/apex/com.android.wifi/javalib/service-wifi.jar exact=true
 ```
 
-No `exact=true` result exists in the runtime archive. The failure occurs on the first class lookup, before method enumeration or any possible hook/invocation path.
+This positively proves that the target class and exact method signature are visible through the modular Wi-Fi service jar loader after the delayed lifecycle point.
 
-Therefore this run proves:
+Therefore the latest run proves:
 
 - API 101 callback delivery works.
 - The module is scoped to system server as intended.
-- The supplied system-server `PathClassLoader` could not resolve `com.android.server.wifi.WifiConfigManager` at that callback time.
-- The fail-closed behavior works.
+- The deferred loader can resolve `com.android.server.wifi.WifiConfigManager`.
+- `getRandomizedMacAndUpdateIfNeeded(WifiConfiguration, boolean): MacAddress` resolves exactly.
+- The fail-closed boundary remains intact.
 - No hook or target invocation occurred.
 
-It does **not** prove that the class is absent from every process/class loader or from the device image.
+The earlier `ClassNotFoundException` remains in the archive's old log segment, but it is superseded by the later positive result from the deferred resolver.
 
 ## Why the static dependency and runtime result differ
 
@@ -97,7 +105,7 @@ Possible technical causes, in decreasing order of support from the capture:
 3. This OEM's class/package layout differs from the checked-in/reference `javalib` artifact; the descriptor is present in the uploaded library but not necessarily in the boot-time runtime image/class path.
 4. The target class name has changed or is hidden/relocated in this exact firmware build.
 
-A `ClassNotFoundException` at the first lookup cannot distinguish these causes by itself. No claim of a successful target match should be made.
+A `ClassNotFoundException` at the first lookup could not distinguish these causes by itself. The later deferred-resolution result now provides the device-side positive match.
 
 ## Refined lifecycle diagnosis
 
@@ -110,15 +118,21 @@ com.android.server.SystemServer.run(...)
 
 The API 101 callback is therefore running during the bootstrap-services phase. Android's modular Wi-Fi design places the service implementation, including `com.android.server.wifi.WifiConfigManager`, in `/apex/com.android.wifi/javalib/service-wifi.jar`; the Wi-Fi APEX also contains the separate `framework-wifi.jar`. The service jar is loaded later through a service-specific loader when the Wi-Fi system service is started from the later `startOtherServices` phase. This explains why the callback's base `PathClassLoader` cannot resolve the target at that point.
 
-A candidate branch, `api101-deferred-wifi-loader`, records a read-only design that schedules one bounded delayed lookup and creates a `PathClassLoader` for the documented APEX service jar. It still does not install a hook, invoke a method, change accessibility, or perform Wi-Fi/network I/O. The candidate has passed the source verifier and a temporary Java syntax check, but it has **not** yet gone through the hosted Android APK build/review and has **not** been installed or device-tested.
+The `api101-deferred-wifi-loader` branch implemented the read-only fix: one bounded delayed lookup and a `PathClassLoader` for the documented APEX service jar. It still does not install a hook, invoke a method, change accessibility, or perform Wi-Fi/network I/O. The user-supplied runtime archive now confirms the candidate produced `exact=true`.
 
-This diagnosis is supported by the Android Open Source Project's Wi-Fi module documentation, which identifies `service-wifi.jar` and `framework-wifi.jar` as separate components of the `com.android.wifi` APEX: https://source.android.com/docs/core/ota/modular-system/wifi. The positive `exact=true` result remains unverified until the candidate is built and separately approved for a device retest.
+This diagnosis is supported by the Android Open Source Project's Wi-Fi module documentation, which identifies `service-wifi.jar` and `framework-wifi.jar` as separate components of the `com.android.wifi` APEX: https://source.android.com/docs/core/ota/modular-system/wifi.
 
 ## Stability and attribution boundary
 
-In the post-callback `full.log` window, the capture shows no `FATAL EXCEPTION`, `system_server died`, `am_crash`, `am_anr`, `SIGSEGV`, `SIGABRT`, or probe-specific tombstone. The system-server PID continues logging after the callback.
+In the latest archive, the exact result occurred at approximately `20:46:16.720`; `full.log` continues through approximately `20:47:46`. In the post-resolution window:
 
-The archive contains older system-server/Launcher ANRs and older tombstones, including a `zygote64` SIGSEGV at approximately 10:07:30, well before the API 101 callback at approximately 19:17:53. Those events are not evidence that this probe caused instability.
+- No `FATAL EXCEPTION` was found.
+- No `system_server died` marker was found.
+- No `am_crash` or `am_anr` marker was found.
+- No actual fatal signal or new tombstone was associated with the probe.
+- The system-server process continued logging after the positive result.
+
+The archive still contains older ANR/tombstone material, including an ANR at `19:30:04`, before the positive resolution. A later ordinary application log line contains the word `SIGSEGV` as a configuration field (`fixSigsegv`), not as a fatal signal. Neither is evidence that the deferred resolver caused instability.
 
 ## Compatibility conclusion
 
@@ -128,9 +142,9 @@ The archive contains older system-server/Launcher ANRs and older tombstones, inc
 | API 101 module metadata/entry point | PASS | final APK and static verifier |
 | API 101 callback delivery | PASS | `module_loaded`, `system_server_callback entered` |
 | system-only scope delivery | PASS | runtime module DB/scope data |
-| `WifiConfigManager` visible via callback loader | FAIL CLOSED | `ClassNotFoundException` |
-| exact target method resolved | NOT REACHED | no `exact=true` |
+| `WifiConfigManager` visible via deferred Wi-Fi loader | PASS | `deferred_resolution entered`, APEX service-jar path |
+| exact target method resolved | PASS | `exact=true`, exact return/parameter signature |
 | hook/invocation/mutation | NOT PERFORMED | source boundary and logs |
-| post-callback probe-induced crash | NOT OBSERVED | continuing PID/logs; no crash markers |
+| post-resolution probe-induced crash | NOT OBSERVED | continuing PID/logs; no fatal markers |
 
-The API 101 artifact is compatible with the reported LSPosed lifecycle, but the current target discovery is not compatible with this device's observed class-loader/package layout at `onSystemServerStarting()` time. Diagnosis is incomplete and remains a static/read-only engineering task. No Wi-Fi operation, MAC operation, DHCP operation, network I/O, reboot, scope change, or configuration mutation is authorized by this report.
+The API 101 artifact is now compatible with the reported LSPosed lifecycle and the device's observed modular Wi-Fi class-loader layout for read-only exact resolution. This is a positive class/method-resolution result only; it is not a hook or behavior test. No Wi-Fi operation, MAC operation, DHCP operation, network I/O, reboot, scope change, or configuration mutation is authorized by this report.

@@ -16,7 +16,7 @@
 - POM SHA-256 observed: `4d9830f07d0e3c0ca25fe61de6e4f5fcc346830f092b7bcda104e8867692b407`
 - Gradle module metadata SHA-256 observed: `0f5be8a4a1e1f0a08deb52458467abfeaf52bec3166f7e3c45eb9887c448c38d`
 
-`module.prop`-এ `minApiVersion=101` এবং `targetApiVersion=101` রাখা হয়েছে। API 102-এর নতুন hot-reload/detach feature ব্যবহার করা হয়নি; এতে পুরোনো modern-API-compatible framework-এর সঙ্গে probe-টি তুলনামূলকভাবে conservative থাকে। Exact modified LSPosed build-এর runtime acceptance এখনও UNKNOWN।
+`module.prop`-এ `minApiVersion=101` এবং `targetApiVersion=101` রাখা হয়েছে। API 102-এর নতুন hot-reload/detach feature ব্যবহার করা হয়নি; এতে পুরোনো modern-API-compatible framework-এর সঙ্গে probe-টি তুলনামূলকভাবে conservative থাকে। The reported LSPosed `v2.0.1 (7639)` runtime acceptance is now confirmed by the later deferred-resolution capture.
 
 ## Uploaded LSPosed 2.0.1 runtime evidence
 
@@ -29,7 +29,7 @@ The uploaded archive is reviewed separately from the compile-time AAR pin. The d
 - Direct framework markers: `API_101`, `LIB_API`, `onModuleLoaded`, `onSystemServerStarting`, `SystemServerStartingParam`, `getApiVersion`
 - Archive sidecars: 39/39 payload hashes passed
 
-The user-supplied runtime archive later confirmed device-side callback delivery into `system_server` with `runtimeApi=101` and `framework=LSPosed/2.0.1`, but the callback's `dalvik.system.PathClassLoader` failed closed on `com.android.server.wifi.WifiConfigManager`. No exact method resolution or hook/invocation occurred. The runtime result is documented in `LSPOSED_2_0_1_API101_COMPATIBILITY.md` and `/home/user/NO_OP_PROBE_API101_RUNTIME_LOG_ANALYSIS.md`. It is not a replacement for the compile-time API AAR pin.
+The user-supplied runtime archives first confirmed device-side callback delivery into `system_server` with `runtimeApi=101` and `framework=LSPosed/2.0.1`; the early base-loader lookup failed closed. A later deferred-resolution archive confirmed the modular Wi-Fi service loader and exact target signature with `exact=true`. No hook or target invocation occurred. The runtime result is documented in `LSPOSED_2_0_1_API101_COMPATIBILITY.md` and `/home/user/NO_OP_PROBE_API101_RUNTIME_LOG_ANALYSIS.md`. It is not a replacement for the compile-time API AAR pin.
 
 ## Android build toolchain
 
