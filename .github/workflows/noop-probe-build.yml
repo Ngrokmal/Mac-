@@ -54,8 +54,21 @@ jobs:
       - name: Run source and metadata boundary checks
         run: python3 tools/verify_source.py
 
-      - name: Build with the explicit no-op opt-in
-        run: gradle --no-daemon --stacktrace assembleDebug -PprobeEnabled=true
+      - name: Build with the explicit no-op opt-in (retry transient repository throttling)
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            if gradle --no-daemon --stacktrace assembleDebug -PprobeEnabled=true; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo "APK build failed after retrying transient dependency-resolution errors" >&2
+              exit 1
+            fi
+            delay=$((attempt * 20))
+            echo "Build attempt $attempt failed; waiting ${delay}s before retry" >&2
+            sleep "$delay"
+          done
 
       - name: Review APK without installing it
         run: |
