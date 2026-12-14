@@ -71,6 +71,10 @@ class ProfileHandoffTest {
                 bundle.profiles(), bundle.signature());
         assertEquals(ProfileHandoffVerifier.Reason.KEY_ID_MISMATCH,
                 verifier(keyPair).verify(wrongKeyId, 1_000L).reason());
+        KeyPair rotatedKey = keyPair();
+        assertEquals(ProfileHandoffVerifier.Reason.BAD_SIGNATURE,
+                new ProfileHandoffVerifier(KEY_ID, rotatedKey.getPublic(), 0,
+                        new ProfileSetValidator()).verify(bundle, 1_000L).reason());
         assertEquals(ProfileHandoffVerifier.Reason.EXPIRED,
                 verifier(keyPair).verify(bundle, 11_000L).reason());
     }

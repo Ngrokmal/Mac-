@@ -734,3 +734,14 @@ Future work must append new entries below this line, preserving every previous r
 - artifact_summary: NONE
 - checksum_summary: NOT_AVAILABLE
 - mutation_status: NOT_PERFORMED
+
+### RUN START — 2026-12-14 16:43:24 +06
+- work_name: Phase 2D offline handoff/profile negative-coverage expansion
+- work_type: TEST
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: protected source snapshot modification
+- branch: `phase3-identity-core`
+- commit_sha: `b39767f0e79ffabc592619ff8cc061f8e72aa36c`
+- reason: cover remaining offline safety negatives before any adapter implementation: key rotation/signature mismatch, duplicate profile identity, malformed hostname rejection, and disabled-profile MAC handling
+- expected_outputs: pure JVM regression tests and design note; no Android, module, hook, device, or network operation
+- mutation_status: NOT_PERFORMED
