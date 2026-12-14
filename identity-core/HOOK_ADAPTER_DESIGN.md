@@ -23,6 +23,10 @@
 - `HookPlan`-এর `RETURN_CUSTOM_MAC_REVIEW_ONLY` একটি future design intent; এটি MAC return করে না, target invoke করে না, hook install করে না।
 - pass-through cases এবং DHCP `UNVERIFIED_NOT_APPLIED` status অপরিবর্তিত থাকে।
 
+## Current blocker
+
+Exact call-site audit দেখিয়েছে যে target method-এর helper path আগে `WifiConfigManager.setRandomizedMacAddress(...)` দিয়ে framework mapping update করতে পারে এবং পরে caller `WifiNative.setStaMacAddress(...)`-এ যেতে পারে। তাই শুধু return-value override করলে saved/randomized mapping এবং interface value আলাদা হয়ে যেতে পারে। এই consistency প্রশ্ন মেটানো না পর্যন্ত live behavior source লেখা হবে না।
+
 ## Future live adapter gate
 
 যদি কখনও আলাদা অনুমোদনে live adapter লেখা হয়, তার আগে সবগুলো শর্ত একই সঙ্গে সত্য হতে হবে:
