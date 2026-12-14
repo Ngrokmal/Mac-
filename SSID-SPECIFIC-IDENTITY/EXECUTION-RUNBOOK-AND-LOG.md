@@ -785,3 +785,59 @@ Future work must append new entries below this line, preserving every previous r
 - reason: begin the next phase as a mutation-free adapter contract: keep MAC and hostname capabilities independent, expose review-only states, and guarantee that unknown evidence never becomes an apply action
 - expected_outputs: pure adapter plan, tests, design note, GitHub source/test result; no writer, hook, APK artifact, phone, or network action
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49268331229
+- work_name: Phase 3A offline adapter-boundary planner
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49268331229
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49268331229
+- status: completed
+- conclusion: failure
+- failed_step: Run unit tests; `compileJava` passed, but `compileTestJava` could not resolve JUnit 5.11.4 because Maven Central returned HTTP 429.
+- result_summary: The offline adapter production source reached compilation successfully. The GitHub test result is inconclusive because dependency resolution was throttled; no source assertion failure was reported.
+- test_summary: NOT_RUN; dependency resolution stopped test compilation.
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: retry unchanged source through GitHub after the Maven Central throttle clears; keep all live adapter and device actions blocked.
+
+### RUN END — related canceled sibling run 49268331409
+- work_name: Unintended control-APK push-trigger cancellation
+- workflow_file: .github/workflows/build-control-apk.yml
+- run_id: 49268331409
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49268331409
+- status: completed
+- conclusion: cancelled
+- failed_step: N/A; cancelled before release evidence
+- result_summary: The push-triggered APK workflow was cancelled because `GITHUB_APK_BUILD=HOLD`. No artifact was accepted or retained.
+- test_summary: NOT_RUN_OR_NOT_ACCEPTED
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+
+### RUN START — 2026-12-14 16:46:40 +06
+- work_name: Phase 3A GitHub dependency-throttle retry
+- work_type: TEST
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: retry unchanged adapter-boundary source after Maven Central HTTP 429
+- branch: `phase3-identity-core`
+- commit_sha: `e8e4458ce84f5a3c34589306be6cb43e0a1f590a`
+- prior_run_id: 49268331229
+- reason: obtain a definitive GitHub compile/test result without changing the mutation-free source
+- expected_outputs: completed static and unit-test result, or a recorded infrastructure failure
+- mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub retry of run 49268331229
+- work_name: Phase 3A GitHub dependency-throttle retry
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49268331229
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49268331229
+- status: completed after rerun
+- conclusion: success
+- failed_step: NONE
+- result_summary: The unchanged offline adapter-boundary source passed GitHub static safety checks, production compilation, test compilation and unit tests after the Maven Central throttle cleared.
+- test_summary: PASS; workflow job completed successfully.
+- artifact_summary: NONE; no APK artifact produced or retained.
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: Phase 3A remains review-only and non-live; exact device capability verification is still required before any writer consideration.
