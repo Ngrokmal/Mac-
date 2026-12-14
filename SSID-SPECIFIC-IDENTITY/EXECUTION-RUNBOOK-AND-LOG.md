@@ -600,3 +600,14 @@ Future work must append new entries below this line, preserving every previous r
 - checksum_summary: NOT_APPLICABLE
 - mutation_status: NOT_PERFORMED
 - follow_up: retain live MAC/DHCP writer and phone/router testing on HOLD; next permitted work is further pure mapping/policy tests only.
+
+### RUN START — 2026-12-14 16:35:51 +06
+- work_name: Phase 2B offline SSID/BSSID mapping and fail-closed policy test design
+- work_type: TEST
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: protected source snapshot modification
+- branch: `phase3-identity-core`
+- commit_sha: `2e092ce8beec0d762d3c8d66657d2b41d7bd76d2`
+- reason: verify target-only selection, optional BSSID disambiguation, non-target pass-through, and disconnect/roaming/reconnect mapping cleanup as pure functions before any adapter design
+- expected_outputs: immutable connection context, explicit mapping decision, tests for leakage and unknown capability fail-closed behavior
+- mutation_status: NOT_PERFORMED
