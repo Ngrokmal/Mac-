@@ -37,6 +37,10 @@ required = [
     "ProfileHandoffVerifier",
     "RANDOMIZED_MAPPING_DIVERGED",
     "DEVICE_MODE_CHANGED_RANDOMIZED_MAPPING",
+    "Android14CoreObservation",
+    "Android14CoreGate",
+    "READY_FOR_READ_ONLY_REVIEW",
+    "READ_ONLY_CORE_EVIDENCE_CONSISTENT",
 ]
 for token in required:
     if token not in source:
