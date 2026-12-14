@@ -664,3 +664,33 @@ Future work must append new entries below this line, preserving every previous r
 - reason: replace the nonexistent test enum constant with the repository's WPA2_PSK value
 - expected_outputs: corrected test source, GitHub compile/test result
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49267070278
+- work_name: Phase 2B test-source correction — SecurityClass enum
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49267070278
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49267070278
+- status: completed
+- conclusion: success
+- failed_step: NONE
+- result_summary: GitHub static safety checks, production compilation, test compilation and unit-test job passed after replacing `SecurityClass.WPA2` with the repository's `WPA2_PSK` enum.
+- test_summary: PASS; workflow job completed successfully.
+- artifact_summary: NONE; no APK artifact retained.
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: keep source writer, APK build, module installation, hook invocation and runtime MAC/DHCP/router tests blocked.
+- related_run: GitHub push also started control-APK run 49267070334; it was explicitly cancelled to preserve `GITHUB_APK_BUILD=HOLD`.
+
+### RUN END — related canceled sibling run 49267070334
+- work_name: Unintended control-APK push-trigger cancellation
+- workflow_file: .github/workflows/build-control-apk.yml
+- run_id: 49267070334
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49267070334
+- status: completed
+- conclusion: cancelled
+- failed_step: N/A; cancelled before release evidence
+- result_summary: The push-triggered APK workflow was cancelled immediately because the standing gate keeps GitHub APK build on HOLD. No artifact was accepted or retained.
+- test_summary: NOT_RUN_OR_NOT_ACCEPTED
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
