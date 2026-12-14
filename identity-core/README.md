@@ -22,4 +22,13 @@ This module does **not**:
 - implement DHCP hostname changes;
 - perform network I/O or device tests.
 
-The API 101 read-only target-resolution probe remains in the separate `noop-probe/` project. The next implementation milestone must separately solve the authenticated APK-to-module configuration handoff before any live behavior code is enabled.
+The API 101 read-only target-resolution probe remains in the separate `noop-probe/` project. The exact Wi-Fi call-site audit found a framework mapping side effect before the target returns; see `../noop-probe/WIFI_SERVICE_CALLSITE_AUDIT.md` and `PRELIVE_GATE_AND_ROLLBACK.md`.
+
+The safe source milestone now also contains:
+
+- `HookTargetEvidence`, `HookTargetGate`, `HookDecisionPlanner`, and `HookPlan` for mutation-free exact-target review;
+- `ProfileSetValidator` for active duplicate-MAC rejection;
+- Ed25519-signed `ProfileHandoffBundle` verification with deterministic canonical bytes;
+- `AtomicProfileStore` simulation for atomic replacement, replay rejection, and disable-to-pass-through rollback.
+
+These classes do not implement a writer channel, install a hook, invoke a target, write Android/Wi-Fi state, or perform network I/O. The actual authenticated APK-to-module channel remains a separate design gate before any live behavior code is enabled.

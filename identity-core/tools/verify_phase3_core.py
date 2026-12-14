@@ -31,6 +31,10 @@ required = [
     "DEVICE_CUSTOM",
     "UNVERIFIED_NOT_APPLIED",
     "AMBIGUOUS_MATCH",
+    "READY_FOR_EXPLICIT_REVIEW",
+    "RETURN_CUSTOM_MAC_REVIEW_ONLY",
+    "REPLAYED_GENERATION",
+    "ProfileHandoffVerifier",
 ]
 for token in required:
     if token not in source:
