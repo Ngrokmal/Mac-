@@ -438,3 +438,124 @@ Future work must append new entries below this line, preserving every previous r
 ## Future append area
 
 <!-- Append every future RUN START/RUN END pair here. Do not edit historical entries above. -->
+
+### RUN START — 2026-12-14 16:27:30 +06
+- work_name: Phase 1 archived device-specific evidence audit
+- work_type: ARTIFACT_REVIEW
+- workflow_file: N/A (read-only archive inspection; no build/test)
+- event: local protected-archive review
+- branch: `phase3-identity-core`
+- commit_sha: `b72cacc905b245cc4f036118ba30644914cd1590`
+- reason: begin SSID-specific identity work according to README and runbook; use already-preserved phone/LSPosed/Magisk evidence before any implementation decision
+- expected_outputs: sanitized capability matrix, confirmed unknowns, next GitHub-only implementation gate
+- mutation_status: NOT_PERFORMED
+
+### RUN END — 2026-12-14 16:28:12 +06
+- work_name: Phase 1 archived device-specific evidence audit
+- workflow_file: N/A (read-only archive inspection; no build/test)
+- run_id: N/A
+- run_url: N/A
+- status: completed
+- conclusion: neutral_with_blockers
+- failed_step: NONE
+- result_summary: Archived evidence confirms Android 14/SDK 34 Wi-Fi APEX and framework signals, but exact device JAR call path, driver custom-MAC acceptance, active LSPosed target scope, and per-SSID DHCP hostname path remain unverified.
+- test_summary: NOT_RUN; this was an artifact review, not a build/test run.
+- artifact_summary: \ created in the protected folder.
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: Hold writer implementation; obtain the minimum new read-only device evidence listed in the audit before any source writer or GitHub build.
+
+### CORRECTION — recorded immediately after the Phase 1 audit entry
+- references: the immediately preceding Phase 1 archived device-specific evidence audit RUN END
+- correction: artifact_summary is `SSID-SPECIFIC-IDENTITY/PHASE1-COMPATIBILITY-AUDIT.md`; the audit itself completed as recorded.
+- execution_result_changed: NO
+- mutation_status: NOT_PERFORMED
+
+### RUN START — 2026-12-14 16:28:28 +06
+- work_name: Offline Wi-Fi APEX JAR signature and call-site audit
+- work_type: ARTIFACT_REVIEW
+- workflow_file: N/A (offline inspection of preserved evidence; no build/test)
+- event: protected-archive review
+- branch: `phase3-identity-core`
+- commit_sha: `b72cacc905b245cc4f036118ba30644914cd1590`
+- reason: determine whether preserved Wi-Fi JAR evidence is device-specific enough to identify the effective-MAC path before implementation
+- expected_outputs: sanitized class/method/call-site findings and device-evidence confidence
+- mutation_status: NOT_PERFORMED
+
+### RUN END — 2026-12-14 16:30:02 +06
+- work_name: Offline Wi-Fi APEX JAR signature and call-site audit
+- workflow_file: N/A (offline inspection of preserved evidence; no build/test)
+- run_id: N/A
+- run_url: N/A
+- status: completed
+- conclusion: success_with_blockers
+- failed_step: NONE
+- result_summary: Archived JAR hashes match the preflight metadata. The device snapshot contains the exact two-argument WifiConfigManager randomized-MAC method and a per-network custom DHCP-option surface, while HAL acceptance, DHCP option-12 encoding, caller permissions and router receipt remain unverified.
+- test_summary: NOT_RUN; this was a read-only JAR/DEX inspection.
+- artifact_summary: PHASE1-JAR-AUDIT-ADDENDUM.md created in the protected folder.
+- checksum_summary: Recorded in the addendum; no new build artifact.
+- mutation_status: NOT_PERFORMED
+- follow_up: Design-only policy/adapter interfaces and pure offline tests may proceed; no live writer, module installation or feature APK build claim yet.
+
+### RUN START — 2026-12-14 16:30:25 +06
+- work_name: Phase 2 offline SSID-specific policy/design scaffold
+- work_type: OTHER
+- workflow_file: pending (no build/test started)
+- event: source recovery from local Git history into protected worktree
+- branch: `phase3-identity-core`
+- commit_sha: `b72cacc905b245cc4f036118ba30644914cd1590`
+- reason: begin implementation work without placing source outside the protected SSID-SPECIFIC-IDENTITY folder; preserve GitHub as the build/test source of truth
+- expected_outputs: protected source worktree and design-only changes; no live device operation
+- mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after the Phase 2 source-recovery attempt
+- work_name: Phase 2 offline SSID-specific policy/design scaffold
+- workflow_file: pending (no build/test started)
+- run_id: N/A
+- run_url: N/A
+- status: timeout
+- conclusion: infrastructure_failure
+- failed_step: local Git clone from the cleaned repository metadata
+- result_summary: A protected clone attempt did not complete within the tool limit and was terminated; the partial worktree was removed. No source was modified and no build/test was started.
+- test_summary: NOT_RUN
+- artifact_summary: NONE; partial clone removed
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: Use a bounded git archive/export or GitHub checkout method inside the protected folder; do not repeat the hanging clone command.
+
+### RUN START — 2026-12-14 16:31:45 +06
+- work_name: Bounded source snapshot export for protected design worktree
+- work_type: OTHER
+- workflow_file: pending (no build/test)
+- event: local Git archive export from committed source snapshot
+- branch: `phase3-identity-core`
+- commit_sha: `b72cacc905b245cc4f036118ba30644914cd1590`
+- reason: recover the committed source snapshot inside the protected folder without repeating the hanging clone operation
+- expected_outputs: source snapshot only; no execution artifact and no device operation
+- mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after the bounded source export
+- work_name: Bounded source snapshot export for protected design worktree
+- workflow_file: pending (no build/test)
+- run_id: N/A
+- run_url: N/A
+- status: completed
+- conclusion: success
+- failed_step: NONE
+- result_summary: The committed source snapshot was exported into SSID-SPECIFIC-IDENTITY/WORKTREE without a Git working metadata directory. This is a design/source workspace only; it was not built or tested locally.
+- test_summary: NOT_RUN
+- artifact_summary: SOURCE_SNAPSHOT_ONLY; 100 files
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: Inspect the recovered source and add only design/test/workflow changes that can be committed and run through GitHub Actions.
+
+### RUN START — 2026-12-14 16:33:10 +06
+- work_name: Phase 2A pure DHCP option-12 policy codec
+- work_type: OTHER
+- workflow_file: .github/workflows/phase3-identity-core.yml (will be triggered only after GitHub commit/push)
+- event: protected source snapshot modification
+- branch: `phase3-identity-core`
+- commit_sha: `b72cacc905b245cc4f036118ba30644914cd1590`
+- reason: implement the first offline, unit-testable part of the target-specific DHCP hostname path without touching Android, NetworkStack, Wi-Fi, or device state
+- expected_outputs: bounded option-12 encoder, unit tests, design note, GitHub-only test after push
+- mutation_status: NOT_PERFORMED
