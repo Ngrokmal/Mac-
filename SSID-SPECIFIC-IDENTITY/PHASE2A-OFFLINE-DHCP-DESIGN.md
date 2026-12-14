@@ -7,8 +7,8 @@ Phase 2A adds only a pure JVM policy/encoding unit. It does not call Android `Wi
 ## What was added in the protected source snapshot
 
 ```text
-identity-core/src/main/java/dev/arena/wifinoop/identity/DhcpOption12Codec.java
-identity-core/src/test/java/dev/arena/wifinoop/identity/DhcpOption12CodecTest.java
+identity-core/src/main/java/dev/arena/wifinoop/identity/DhcpHostnameOption12Codec.java
+identity-core/src/test/java/dev/arena/wifinoop/identity/DhcpHostnameOption12CodecTest.java
 ```
 
 The codec:

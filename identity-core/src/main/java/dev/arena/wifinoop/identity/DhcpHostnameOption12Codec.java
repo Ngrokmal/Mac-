@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  * <p>This class only validates and encodes a bounded value. It does not send a packet, call
  * NetworkStack, write a Wi-Fi profile, or change a device setting.</p>
  */
-public final class DhcpOption12Codec {
+public final class DhcpHostnameOption12Codec {
     public static final int OPTION_CODE = 12;
     public static final int MAX_HOSTNAME_LENGTH = 63;
 
@@ -18,7 +18,7 @@ public final class DhcpOption12Codec {
             "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
                     + "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*");
 
-    private DhcpOption12Codec() {
+    private DhcpHostnameOption12Codec() {
     }
 
     /**

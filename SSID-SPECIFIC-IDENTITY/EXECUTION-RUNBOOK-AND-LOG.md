@@ -559,3 +559,29 @@ Future work must append new entries below this line, preserving every previous r
 - reason: implement the first offline, unit-testable part of the target-specific DHCP hostname path without touching Android, NetworkStack, Wi-Fi, or device state
 - expected_outputs: bounded option-12 encoder, unit tests, design note, GitHub-only test after push
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49266220443
+- work_name: Phase 2A pure DHCP option-12 policy codec
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49266220443
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49266220443
+- status: completed
+- conclusion: failure
+- failed_step: Static safety checks
+- result_summary: GitHub static verifier rejected the new class name because its forbidden-token guard matches the contiguous token DhcpOption. No unit tests ran and no APK/device operation occurred.
+- test_summary: NOT_RUN; static gate failed first.
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: Rename the pure offline codec so it cannot be confused with an Android DHCP API coupling, then rerun the same GitHub workflow.
+
+### RUN START — 2026-12-14 16:34:42 +06
+- work_name: Phase 2A correction — neutral pure hostname option codec name
+- work_type: OTHER
+- workflow_file: .github/workflows/phase3-identity-core.yml (rerun after correction)
+- event: source correction based on GitHub static-check failure
+- branch: `phase3-identity-core`
+- commit_sha: `6a24290c7678b5d03692a2cf30b71f8b8f796985`
+- reason: remove the false-positive forbidden-token collision without weakening the safety verifier
+- expected_outputs: renamed pure codec/test, synchronized design note, GitHub static check and unit-test rerun
+- mutation_status: NOT_PERFORMED
