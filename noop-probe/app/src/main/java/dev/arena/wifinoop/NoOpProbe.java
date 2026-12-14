@@ -1,5 +1,6 @@
 package dev.arena.wifinoop;
 
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import dalvik.system.PathClassLoader;
@@ -25,6 +26,7 @@ public final class NoOpProbe extends XposedModule {
     private static final int LOG_WARN = 5;
     private static final int LOG_ERROR = 6;
     private static final String TAG = "WifiNoOpProbe";
+    private static final String HANDOFF_GROUP = "dev.arena.wifinoop.identity.v1";
 
     private static final long RESOLUTION_DELAY_MS = 30_000L;
     private static final String WIFI_SERVICE_JAR_PATH =
@@ -38,6 +40,7 @@ public final class NoOpProbe extends XposedModule {
     private final AtomicBoolean moduleLoadLogged = new AtomicBoolean(false);
     private final AtomicBoolean resolutionScheduled = new AtomicBoolean(false);
     private final AtomicBoolean resolutionStarted = new AtomicBoolean(false);
+    private final AtomicBoolean handoffObservationLogged = new AtomicBoolean(false);
     private final AtomicBoolean killSwitchLogged = new AtomicBoolean(false);
     private final AtomicBoolean failureLogged = new AtomicBoolean(false);
     private volatile boolean loadedInSystemServer;
@@ -70,9 +73,51 @@ public final class NoOpProbe extends XposedModule {
                 + " runtimeApi=" + safeRuntimeApi()
                 + " framework=" + safeFramework());
 
+        if (isSystemServer) {
+            observeReadOnlyHandoffSurface();
+        }
+
         if (!isSystemServer) {
             // Fail closed: no target lookup outside the expected system-server process.
             emitOnce(LOG_WARN, "fail_closed reason=unexpected_process");
+        }
+    }
+
+    /**
+     * Observes only the API 101 read surfaces. Remote preferences and remote files are read-only
+     * in hooked apps; this method never edits preferences, opens a file, logs values, or selects a
+     * writer channel. It is guarded by the compile-time probe kill switch and system-server scope.
+     */
+    private void observeReadOnlyHandoffSurface() {
+        if (!handoffObservationLogged.compareAndSet(false, true)) {
+            return;
+        }
+
+        try {
+            String[] files = listRemoteFiles();
+            emit(LOG_INFO, "handoff_observation remote_files status=available count="
+                    + (files == null ? -1 : files.length));
+        } catch (UnsupportedOperationException e) {
+            emit(LOG_INFO, "handoff_observation remote_files status=unsupported");
+        } catch (SecurityException e) {
+            emit(LOG_WARN, "handoff_observation remote_files status=denied");
+        } catch (Throwable t) {
+            emit(LOG_WARN, "handoff_observation remote_files status=failed reason="
+                    + t.getClass().getSimpleName());
+        }
+
+        try {
+            SharedPreferences preferences = getRemotePreferences(HANDOFF_GROUP);
+            int keyCount = preferences.getAll().size();
+            emit(LOG_INFO, "handoff_observation remote_preferences status=available group="
+                    + HANDOFF_GROUP + " key_count=" + keyCount);
+        } catch (UnsupportedOperationException e) {
+            emit(LOG_INFO, "handoff_observation remote_preferences status=unsupported");
+        } catch (SecurityException e) {
+            emit(LOG_WARN, "handoff_observation remote_preferences status=denied");
+        } catch (Throwable t) {
+            emit(LOG_WARN, "handoff_observation remote_preferences status=failed reason="
+                    + t.getClass().getSimpleName());
         }
     }
 

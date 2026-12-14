@@ -14,8 +14,12 @@ The uploaded LSPosed `v2.0.1 (7639)` framework was statically reviewed and direc
    - method: `getRandomizedMacAndUpdateIfNeeded`
    - parameters: `android.net.wifi.WifiConfiguration, boolean`
    - return: `android.net.MacAddress`
+5. API 101-এর read-only handoff surfaces observe করে:
+   - `listRemoteFiles()` capability ও file count;
+   - fixed group `dev.arena.wifinoop.identity.v1`-এর `getRemotePreferences()` availability ও key count;
+   - কোনো preference value, file content বা personal data log করে না।
 
-Resolution-এর সময় `Class.forName(..., initialize=false)` এবং `getDeclaredMethod(...)` ছাড়া target-এর ওপর কোনো operation নেই। Method invoke, hook, `setAccessible`, `chain.proceed`, configuration write, Wi-Fi reconnect, DHCP/network I/O—কোনোটিই নেই।
+Resolution-এর সময় `Class.forName(..., initialize=false)` এবং `getDeclaredMethod(...)` ছাড়া target-এর ওপর কোনো operation নেই। Handoff observation-এ কোনো preference edit, file open, method invoke, hook, `setAccessible`, `chain.proceed`, configuration write, Wi-Fi reconnect, DHCP/network I/O—কোনোটিই নেই।
 
 ## Safety boundaries
 

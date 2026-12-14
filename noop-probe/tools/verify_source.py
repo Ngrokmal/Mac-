@@ -55,6 +55,8 @@ def main() -> None:
         r"chain\.proceed",
         r"setAccessible",
         r"\.invoke\s*\(",
+        r"\.edit\s*\(",
+        r"openRemoteFile",
     ]
     for pattern in forbidden:
         if re.search(pattern, source):
@@ -78,6 +80,12 @@ def main() -> None:
         fail("unsafe dynamic execution or dex loading token matched")
     if "getDeclaredMethod" not in source:
         fail("exact method resolution is absent")
+    if "observeReadOnlyHandoffSurface" not in source:
+        fail("read-only handoff observation method is absent")
+    if "listRemoteFiles" not in source or "getRemotePreferences" not in source:
+        fail("read-only API 101 handoff surfaces are absent")
+    if "handoff_observation" not in source or "key_count" not in source:
+        fail("handoff observation must log capability metadata only")
 
     manifest = (APP / "src/main/AndroidManifest.xml").read_text(encoding="utf-8")
     if "uses-permission" in manifest or "INTERNET" in manifest:
