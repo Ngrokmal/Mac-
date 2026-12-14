@@ -611,3 +611,56 @@ Future work must append new entries below this line, preserving every previous r
 - reason: verify target-only selection, optional BSSID disambiguation, non-target pass-through, and disconnect/roaming/reconnect mapping cleanup as pure functions before any adapter design
 - expected_outputs: immutable connection context, explicit mapping decision, tests for leakage and unknown capability fail-closed behavior
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49266776561
+- work_name: Phase 2B offline SSID/BSSID mapping and fail-closed policy test design
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49266776561
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49266776561
+- status: completed
+- conclusion: failure
+- failed_step: Run unit tests; `compileJava` passed, but `compileTestJava` could not resolve JUnit 5.11.4 because Maven Central returned HTTP 429.
+- result_summary: Source compilation passed through the production classes. The test result is inconclusive due to dependency infrastructure throttling, not a reported source/test assertion failure.
+- test_summary: NOT_RUN; dependency resolution stopped test compilation.
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: preserve this infrastructure blocker; do not treat Phase 2B tests as passed until a later GitHub run completes with dependencies available.
+
+### RUN START — 2026-12-14 16:37:56 +06
+- work_name: Phase 2B GitHub dependency-throttle retry
+- work_type: TEST
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: rerun failed GitHub job after Maven Central HTTP 429
+- branch: `phase3-identity-core`
+- commit_sha: `b444d3833ef5ab34f53578dcf6f5d430189039da`
+- prior_run_id: 49266776561
+- reason: retry the unchanged source/test snapshot after infrastructure throttling; no source or device mutation
+- expected_outputs: completed static and unit-test result, or a second recorded infrastructure failure
+- mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49266800175
+- work_name: Phase 2B GitHub dependency-throttle retry
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49266800175
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49266800175
+- status: completed
+- conclusion: failure
+- failed_step: Run unit tests; test compilation found an invalid enum constant in the new test (`SecurityClass.WPA2` does not exist; the source enum uses `WPA2_PSK`).
+- result_summary: The retry reached source compilation and exposed a test-only source error after the earlier dependency-resolution block. Production `compileJava` passed; no tests ran.
+- test_summary: NOT_RUN; compileTestJava failed before execution.
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: correct the test enum constant, then rerun GitHub; no live writer or device action.
+
+### RUN START — 2026-12-14 16:38:20 +06
+- work_name: Phase 2B test-source correction — SecurityClass enum
+- work_type: TEST
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: source correction after GitHub compileTestJava failure
+- branch: `phase3-identity-core`
+- commit_sha: `b444d3833ef5ab34f53578dcf6f5d430189039da`
+- reason: replace the nonexistent test enum constant with the repository's WPA2_PSK value
+- expected_outputs: corrected test source, GitHub compile/test result
+- mutation_status: NOT_PERFORMED

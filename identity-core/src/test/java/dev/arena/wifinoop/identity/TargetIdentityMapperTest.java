@@ -9,9 +9,9 @@ import org.junit.jupiter.api.Test;
 
 class TargetIdentityMapperTest {
     private static final NetworkKey TARGET = new NetworkKey(
-            "target-network", SecurityClass.WPA2, "abcdef0123456789");
+            "target-network", SecurityClass.WPA2_PSK, "abcdef0123456789");
     private static final NetworkKey OTHER = new NetworkKey(
-            "other-network", SecurityClass.WPA2, "abcdef0123456780");
+            "other-network", SecurityClass.WPA2_PSK, "abcdef0123456780");
     private static final TargetIdentityMapper.RuntimeCapability VERIFIED =
             new TargetIdentityMapper.RuntimeCapability(true, true);
     private static final TargetIdentityMapper.RuntimeCapability UNKNOWN =
