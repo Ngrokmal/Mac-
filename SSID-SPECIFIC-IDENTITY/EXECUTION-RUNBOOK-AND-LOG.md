@@ -585,3 +585,18 @@ Future work must append new entries below this line, preserving every previous r
 - reason: remove the false-positive forbidden-token collision without weakening the safety verifier
 - expected_outputs: renamed pure codec/test, synchronized design note, GitHub static check and unit-test rerun
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49266433446
+- work_name: Phase 2A correction — neutral pure hostname option codec name
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49266433446
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49266433446
+- status: completed
+- conclusion: success
+- failed_step: NONE
+- result_summary: GitHub static safety checks and the existing identity-core test job passed after the codec rename. This validates only the offline source/test gate.
+- test_summary: PASS; workflow job completed successfully.
+- artifact_summary: NONE; no APK or device artifact produced.
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: retain live MAC/DHCP writer and phone/router testing on HOLD; next permitted work is further pure mapping/policy tests only.
