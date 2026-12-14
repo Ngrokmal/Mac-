@@ -745,3 +745,32 @@ Future work must append new entries below this line, preserving every previous r
 - reason: cover remaining offline safety negatives before any adapter implementation: key rotation/signature mismatch, duplicate profile identity, malformed hostname rejection, and disabled-profile MAC handling
 - expected_outputs: pure JVM regression tests and design note; no Android, module, hook, device, or network operation
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49267987168
+- work_name: Phase 2D offline handoff/profile negative-coverage expansion
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49267987168
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49267987168
+- status: completed
+- conclusion: success
+- failed_step: NONE
+- result_summary: GitHub static safety checks, production compilation, test compilation and unit tests passed for key-material/signature mismatch, duplicate profile identity, malformed hostname construction, null profile rejection and disabled-profile handling.
+- test_summary: PASS; workflow job completed successfully.
+- artifact_summary: NONE; no APK artifact retained.
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: offline safety coverage is expanded; live adapter implementation and all phone/network operations remain blocked.
+
+### RUN END — related canceled sibling run 49267987006
+- work_name: Unintended control-APK push-trigger cancellation
+- workflow_file: .github/workflows/build-control-apk.yml
+- run_id: 49267987006
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49267987006
+- status: completed
+- conclusion: cancelled
+- failed_step: N/A; cancelled before release evidence
+- result_summary: The push-triggered APK workflow was cancelled because `GITHUB_APK_BUILD=HOLD`. No artifact was accepted or retained.
+- test_summary: NOT_RUN_OR_NOT_ACCEPTED
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
