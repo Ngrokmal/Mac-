@@ -705,3 +705,32 @@ Future work must append new entries below this line, preserving every previous r
 - reason: explicitly test stale-mapping invalidation for disconnect, reconnect, network change and roaming while permitting same-generation DHCP renewal only
 - expected_outputs: pure retention/clear decision and GitHub unit tests; no adapter or device operation
 - mutation_status: NOT_PERFORMED
+
+### RUN END — recorded after GitHub run 49267427528
+- work_name: Phase 2C pure mapping-lifecycle retention guard
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- run_id: 49267427528
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49267427528
+- status: completed
+- conclusion: success
+- failed_step: NONE
+- result_summary: GitHub static safety checks, production compilation, test compilation and unit tests passed for disconnect, associating, reconnect generation, network change, BSSID change, roaming invalidation and same-generation DHCP-renewal retention.
+- test_summary: PASS; workflow job completed successfully.
+- artifact_summary: NONE; no APK artifact retained.
+- checksum_summary: NOT_APPLICABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: keep all Android writer and runtime evidence gates blocked; offline policy/adapter design remains the only permitted scope.
+
+### RUN END — related canceled sibling run 49267427568
+- work_name: Unintended control-APK push-trigger cancellation
+- workflow_file: .github/workflows/build-control-apk.yml
+- run_id: 49267427568
+- run_url: https://github.com/Ngrokmal/Mac-/actions/runs/49267427568
+- status: completed
+- conclusion: cancelled
+- failed_step: N/A; cancelled before release evidence
+- result_summary: The push-triggered APK workflow was cancelled because `GITHUB_APK_BUILD=HOLD`. No artifact was accepted or retained.
+- test_summary: NOT_RUN_OR_NOT_ACCEPTED
+- artifact_summary: NONE
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
