@@ -28,6 +28,7 @@ The safe source milestone now also contains:
 
 - `HookTargetEvidence`, `HookTargetGate`, `HookDecisionPlanner`, and `HookPlan` for mutation-free exact-target review;
 - `ProfileSetValidator` for active duplicate-MAC rejection;
+- `MacMappingConsistencySimulator` for separate Randomized Custom/Device Custom mapping-path checks;
 - Ed25519-signed `ProfileHandoffBundle` verification with deterministic canonical bytes;
 - `AtomicProfileStore` simulation for atomic replacement, replay rejection, and disable-to-pass-through rollback.
 

@@ -35,6 +35,8 @@ required = [
     "RETURN_CUSTOM_MAC_REVIEW_ONLY",
     "REPLAYED_GENERATION",
     "ProfileHandoffVerifier",
+    "RANDOMIZED_MAPPING_DIVERGED",
+    "DEVICE_MODE_CHANGED_RANDOMIZED_MAPPING",
 ]
 for token in required:
     if token not in source:
