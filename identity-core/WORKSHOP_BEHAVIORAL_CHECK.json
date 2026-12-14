@@ -1,0 +1,55 @@
+{
+  "checks": {
+    "all_collector_commands_ok": {
+      "detail": "17 command status records",
+      "status": "PASS"
+    },
+    "android14_confirmed": {
+      "detail": "Android 14 classification is confirmed",
+      "status": "PASS"
+    },
+    "fail_closed_policy_tokens": {
+      "detail": "policy and mapping fail-closed tokens are present",
+      "status": "PASS"
+    },
+    "framework_and_hal_evidence": {
+      "detail": "framework path and Wi-Fi HAL are present",
+      "status": "PASS"
+    },
+    "mutation_boundary_clean": {
+      "detail": "no device/network mutation or raw identity emission reported",
+      "status": "PASS"
+    },
+    "offline_test_inventory": {
+      "detail": "10 JUnit test classes are present; live tests were not invoked",
+      "status": "PASS"
+    },
+    "pure_java_live_boundary": {
+      "detail": "no Android/Wi-Fi/network writer tokens in identity-core",
+      "status": "PASS"
+    },
+    "root_read_available": {
+      "detail": "root read access is available",
+      "status": "PASS"
+    },
+    "sanitized_identity": {
+      "detail": "serial and MAC values are not emitted",
+      "status": "PASS"
+    },
+    "sanitized_report_available": {
+      "detail": "latest uploaded report was readable",
+      "status": "PASS"
+    },
+    "static_policy_verifier": {
+      "detail": "PASS: Phase 3 policy source safety checks",
+      "status": "PASS"
+    }
+  },
+  "collected_at_utc": "2026-12-14T06:01:12.261004+00:00",
+  "live_behavioral_test": "NOT_RUN_BY_DESIGN",
+  "live_behavioral_test_reason": "The repository has no authenticated writer or live hook; identity-core is pure and the approved boundary forbids device/network mutation.",
+  "overall": "PASS",
+  "router_packet_capture": "NOT_AVAILABLE_IN_WORKSPACE",
+  "schema": "identity-core-workshop-check/v1",
+  "xos14_5": "NOT_EXPLICITLY_IDENTIFIED_IN_UPLOADED_REPORT"
+}

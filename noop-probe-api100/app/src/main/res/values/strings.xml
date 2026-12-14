@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Wi-Fi No-op Probe API 100</string>
-    <string name="app_description">Read-only LSPosed API 100 load and WifiConfigManager resolution diagnostics; no Wi-Fi or MAC changes.</string>
-</resources>

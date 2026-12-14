@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Wi-Fi Identity Control Shadow</string>
+    <string name="app_description">Framework-mediated signed profile transport capability probe; writer disabled by default.</string>
+</resources>

@@ -1,0 +1,40 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "dev.arena.wifinoop.control"
+    compileSdk 35
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        applicationId "dev.arena.wifinoop.control"
+        minSdk 34
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0-control-shadow"
+
+        // The writer is intentionally disabled in every build until transport, key provisioning,
+        // and mapping review are separately approved.
+        buildConfigField "boolean", "WRITER_ARMED", "false"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    implementation "dev.arena.wifinoop:wifi-identity-phase3-core:0.1.0-phase3"
+    implementation "io.github.libxposed:service:101.0.0"
+}

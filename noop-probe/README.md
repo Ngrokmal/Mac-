@@ -43,3 +43,35 @@ Workflow Android SDK 35, build tools 35.0.0, Temurin 17, AGP 8.7.3 এবং Gra
 ## Installation gate
 
 Build হলেও install/enable/scope change/runtime test স্বয়ংক্রিয় নয়। প্রথমে APK-এর manifest, `module.prop`, `scope.list`, `java_init.list`, generated DEX strings, build flag এবং SHA-256 review করতে হবে। এরপর আলাদা user approval ছাড়া device-এ কোনো install/enable বা LSPosed setting change করা যাবে না। User independently activated the deferred API 101 module; the latest capture confirms `WifiConfigManager` exact method resolution with `exact=true` and both read-only handoff surfaces available with zero entries. No hook, invocation, Wi-Fi/MAC/DHCP operation, or network I/O occurred. See `LSPOSED_2_0_1_API101_COMPATIBILITY.md` and `ANDROID14_RUNTIME_ANALYSIS_20261214.md` for the runtime analysis; the offline Android 14 core gate is documented in `../identity-core/ANDROID14_CORE_MASTER_PLAN.md`.
+
+## Device capability preflight
+
+JAR/Dex static audit-এর বাইরে phone থেকে প্রয়োজনীয় sanitized evidence সংগ্রহের জন্য:
+
+```bash
+python3 tools/collect_android14_preflight.py \\
+  --format md \\
+  --out /tmp/android14_preflight.md
+```
+
+Host computer-এর Downloads folder-এ sanitized JSON এবং একই JSON-এর TXT copy বানাতে:
+
+```bash
+python3 tools/collect_android14_preflight.py \\
+  --download
+```
+
+এতে `~/Downloads/android14_preflight_YYYYMMDD_HHMMSS.json` এবং `.txt` তৈরি হবে। এই write শুধু host computer-এ হয়; ফোনে কোনো `adb push` বা device mutation হয় না।
+
+ADB ছাড়া ফোনের Termux থেকে root read-only collection চালাতে:
+
+```bash
+termux-setup-storage   # প্রথমবার একবার; Android storage permission দিন
+python3 ~/storage/downloads/collect_android14_preflight.py \\
+  --termux \\
+  --download
+```
+
+এটাই final Termux command। `su`/Magisk root access লাগবে। Report সরাসরি `~/storage/downloads/` অর্থাৎ ফোনের `Download` folder-এ `.json` এবং `.txt` হিসেবে যাবে। Android 14 / XOS 14.5-safe mode-এ optional `cmd wifi status`, `iw`, `hwservicemanager` এবং OEM-অনির্ভর settings/package-path command চালানো হয় না; fixed APEX, `dumpsys`, sysfs, lshal, VINTF, process এবং guarded package-list evidence ব্যবহার করা হয়। ফলে unsupported shell command-এর error report-এ আসবে না। Root না থাকলে script fail-closed করবে।
+
+এই collector ADB অথবা Termux-root read-only commands ব্যবহার করে APEX/HAL/VINTF/driver/DHCP-candidate/LSPosed metadata সংগ্রহ করে। Raw MAC, SSID, BSSID, hostname, profile value বা serial report-এ দেয় না। `DRIVER_CUSTOM_MAC`, DHCP option 12 এবং router receipt ইচ্ছাকৃতভাবে unverified/not-tested থাকে; এগুলোর জন্য পরের controlled behavioral test প্রয়োজন। পূর্ণ boundary ও field তালিকা দেখুন `READ_ONLY_DEVICE_PREFLIGHT.md`-এ।

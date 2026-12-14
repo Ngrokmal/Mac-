@@ -41,6 +41,18 @@ required = [
     "Android14CoreGate",
     "READY_FOR_READ_ONLY_REVIEW",
     "READ_ONLY_CORE_EVIDENCE_CONSISTENT",
+    "ProfileHandoffPayloadParser",
+    "PAYLOAD_TOO_LARGE",
+    "ShadowAdapter",
+    "CUSTOM_PROFILE_CANDIDATE",
+    "DhcpEvidenceEvaluator",
+    "PACKET_AND_ROUTER_EVIDENCE",
+    "RemoteHandoffSlotStore",
+    "PAYLOAD_REJECTED",
+    "handoff.slot0",
+    "dev.arena.wifinoop.identity.v1",
+    "RemoteHandoffEnvelopeCodec",
+    "MAGIC_MISMATCH",
 ]
 for token in required:
     if token not in source:
