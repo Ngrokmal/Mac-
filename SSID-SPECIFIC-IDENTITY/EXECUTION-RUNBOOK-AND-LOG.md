@@ -774,3 +774,14 @@ Future work must append new entries below this line, preserving every previous r
 - artifact_summary: NONE
 - checksum_summary: NOT_AVAILABLE
 - mutation_status: NOT_PERFORMED
+
+### RUN START — 2026-12-14 16:45:00 +06
+- work_name: Phase 3A offline adapter-boundary planner
+- work_type: OTHER
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: protected source snapshot modification
+- branch: `phase3-identity-core`
+- commit_sha: `d96568fbcb957acfc6f70d1c9c6b10c8c9e0ce86`
+- reason: begin the next phase as a mutation-free adapter contract: keep MAC and hostname capabilities independent, expose review-only states, and guarantee that unknown evidence never becomes an apply action
+- expected_outputs: pure adapter plan, tests, design note, GitHub source/test result; no writer, hook, APK artifact, phone, or network action
+- mutation_status: NOT_PERFORMED
