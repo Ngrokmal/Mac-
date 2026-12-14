@@ -694,3 +694,14 @@ Future work must append new entries below this line, preserving every previous r
 - artifact_summary: NONE
 - checksum_summary: NOT_AVAILABLE
 - mutation_status: NOT_PERFORMED
+
+### RUN START — 2026-12-14 16:40:06 +06
+- work_name: Phase 2C pure mapping-lifecycle retention guard
+- work_type: TEST
+- workflow_file: .github/workflows/phase3-identity-core.yml
+- event: protected source snapshot modification
+- branch: `phase3-identity-core`
+- commit_sha: `14a7a1b4db3d06a8cecf9d8db94ce01081047932`
+- reason: explicitly test stale-mapping invalidation for disconnect, reconnect, network change and roaming while permitting same-generation DHCP renewal only
+- expected_outputs: pure retention/clear decision and GitHub unit tests; no adapter or device operation
+- mutation_status: NOT_PERFORMED
