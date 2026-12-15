@@ -841,3 +841,29 @@ Future work must append new entries below this line, preserving every previous r
 - checksum_summary: NOT_APPLICABLE
 - mutation_status: NOT_PERFORMED
 - follow_up: Phase 3A remains review-only and non-live; exact device capability verification is still required before any writer consideration.
+
+### RUN START — 2026-12-15 12:24:42 +06
+- work_name: ROM direct-link accessibility and metadata probe
+- work_type: ARTIFACT_REVIEW
+- workflow_file: N/A
+- event: user-provided Needrom download URL; headers/range probe only
+- branch: `phase3-identity-core`
+- commit_sha: `4523e1ee883ee0a6fba6356134373dcc3b47f495`
+- reason: determine whether the supplied ROM link is reachable from the sandbox before downloading or extracting it
+- expected_outputs: HTTP status, redirect/content metadata, access result; no GitHub upload and no phone operation
+- mutation_status: NOT_PERFORMED
+
+### RUN END — ROM direct-link accessibility probe
+- work_name: ROM direct-link accessibility and metadata probe
+- workflow_file: N/A
+- run_id: N/A
+- run_url: N/A
+- status: completed
+- conclusion: blocked
+- failed_step: Needrom download endpoint access
+- result_summary: The supplied URL returned HTTP 302 to Needrom's login endpoint (`wp-login.php?red-no-login=server-download`). The sandbox received no ROM bytes. An HTTP/2 metadata attempt also ended with a protocol error. No archive was downloaded, extracted, scanned, uploaded, or published.
+- test_summary: NOT_RUN; no source/archive available.
+- artifact_summary: NONE; probe body deleted after inspection.
+- checksum_summary: NOT_AVAILABLE
+- mutation_status: NOT_PERFORMED
+- follow_up: provide a publicly reachable direct/signed download URL that does not require the user's browser session, or upload the ZIP directly to the workspace. Do not provide credentials or cookies.
